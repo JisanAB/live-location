@@ -1,0 +1,354 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>Live Location — লাইভ লোকেশন শেয়ার</title>
+<meta name="description" content="রিয়েল-টাইম লাইভ লোকেশন শেয়ার — Google Map-এ লাইভ দেখুন। A Product by The Sun Way Ltd.">
+<meta name="theme-color" content="#0A1F33">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon.svg">
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+  *{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  :root{--bg:#071728;--bg2:#0A1F33;--card:#0E2A44;--card2:#123453;--gold:#F5B942;--gold2:#FFD97A;--teal:#2DD4A7;--red:#FF5A5A;--text:#F2F7FB;--muted:#9FB8CC;--border:rgba(255,255,255,.09)}
+  body{font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(160deg,var(--bg) 0%,var(--bg2) 55%,#0B2B47 100%);color:var(--text);min-height:100vh;padding:0 0 40px}
+  .wrap{max-width:520px;margin:0 auto;padding:0 16px}
+  header{padding:26px 16px 8px;text-align:center}
+  .logo{font-size:52px;line-height:1}
+  h1{font-size:27px;font-weight:800;margin-top:8px;letter-spacing:.3px}
+  h1 .g{color:var(--gold)}
+  .tag{color:var(--muted);font-size:14px;margin-top:5px}
+  .brand{display:inline-block;margin-top:10px;padding:5px 14px;border:1px solid var(--gold);border-radius:999px;color:var(--gold2);font-size:12.5px;font-weight:700;background:rgba(245,185,66,.08)}
+  .card{background:var(--card);border:1px solid var(--border);border-radius:20px;padding:20px;margin-top:16px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
+  .card h2{font-size:18px;margin-bottom:6px}
+  .card p.sub{color:var(--muted);font-size:13.5px;line-height:1.55}
+  .bigbtn{display:flex;align-items:center;gap:14px;width:100%;padding:18px;border:none;border-radius:16px;cursor:pointer;text-align:left;margin-top:14px;color:#08222E;transition:transform .12s}
+  .bigbtn:active{transform:scale(.98)}
+  .bigbtn .ic{font-size:34px}
+  .bigbtn .t{font-size:18px;font-weight:800}
+  .bigbtn .d{font-size:13px;opacity:.75;font-weight:600}
+  .btn-share{background:linear-gradient(135deg,var(--teal),#17B98A)}
+  .btn-view{background:linear-gradient(135deg,var(--gold),#E89B1C);color:#2A1A00}
+  .dur-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .dur{padding:13px 4px;border-radius:13px;border:2px solid var(--border);background:var(--card2);color:var(--text);font-size:15px;font-weight:700;cursor:pointer;text-align:center}
+  .dur small{display:block;font-size:11px;color:var(--muted);font-weight:600;margin-top:2px}
+  .dur.sel{border-color:var(--teal);background:rgba(45,212,167,.14);color:var(--teal)}
+  .okbtn{width:100%;margin-top:18px;padding:17px;border:none;border-radius:15px;background:linear-gradient(135deg,var(--teal),#17B98A);color:#06231B;font-size:20px;font-weight:900;cursor:pointer;letter-spacing:.4px;box-shadow:0 8px 22px rgba(45,212,167,.35)}
+  .okbtn:active{transform:scale(.98)}
+  .ghostbtn{width:100%;margin-top:12px;padding:13px;border-radius:13px;background:transparent;border:1.5px solid var(--border);color:var(--muted);font-size:15px;font-weight:700;cursor:pointer}
+  .stopbtn{width:100%;margin-top:14px;padding:15px;border:none;border-radius:14px;background:linear-gradient(135deg,#FF6B6B,var(--red));color:#fff;font-size:17px;font-weight:800;cursor:pointer}
+  .codebox{text-align:center;margin-top:8px}
+  .code{font-size:42px;font-weight:900;letter-spacing:8px;color:var(--gold);background:rgba(245,185,66,.08);border:1.5px dashed rgba(245,185,66,.5);border-radius:14px;padding:12px 4px 12px 12px;margin-top:10px}
+  .linkbox{margin-top:12px;background:#081C2E;border:1px solid var(--border);border-radius:11px;padding:11px;font-size:12.5px;word-break:break-all;color:var(--teal)}
+  .rowbtns{display:flex;gap:10px;margin-top:12px}
+  .rowbtns button{flex:1;padding:13px;border:none;border-radius:12px;font-size:14.5px;font-weight:800;cursor:pointer}
+  .b-wa{background:#25D366;color:#06281A}
+  .b-copy{background:var(--card2);color:var(--text);border:1px solid var(--border)}
+  .b-native{background:var(--gold);color:#2A1A00}
+  .status{display:flex;align-items:center;gap:9px;margin-top:14px;font-size:14px;font-weight:700}
+  .dot{width:11px;height:11px;border-radius:50%;background:#888;flex-shrink:0}
+  .dot.live{background:var(--teal);box-shadow:0 0 0 0 rgba(45,212,167,.6);animation:pulse 1.6s infinite}
+  .dot.wait{background:var(--gold);animation:blink 1s infinite}
+  @keyframes pulse{0%{box-shadow:0 0 0 0 rgba(45,212,167,.55)}70%{box-shadow:0 0 0 10px rgba(45,212,167,0)}100%{box-shadow:0 0 0 0 rgba(45,212,167,0)}}
+  @keyframes blink{50%{opacity:.35}}
+  .stats{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:14px}
+  .stat{background:#081C2E;border:1px solid var(--border);border-radius:12px;padding:11px 13px}
+  .stat .k{font-size:11.5px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px}
+  .stat .v{font-size:16.5px;font-weight:800;margin-top:3px}
+  .stat .v small{font-size:12px;color:var(--muted)}
+  .mapwrap{margin-top:14px;border-radius:15px;overflow:hidden;border:1px solid var(--border);background:#081C2E}
+  .mapwrap iframe{width:100%;height:330px;border:0;display:block}
+  .mapempty{height:330px;display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--muted);font-size:14px;gap:8px;padding:20px;text-align:center}
+  .mapempty .big{font-size:44px}
+  .gmaps{display:block;text-align:center;margin-top:12px;padding:14px;border-radius:13px;background:linear-gradient(135deg,#4285F4,#2B6CB0);color:#fff;font-size:16px;font-weight:800;text-decoration:none}
+  .codein{display:flex;gap:10px;margin-top:14px}
+  .codein input{flex:1;min-width:0;padding:15px;border-radius:13px;border:2px solid var(--border);background:#081C2E;color:var(--gold);font-size:24px;font-weight:900;letter-spacing:5px;text-align:center;outline:none}
+  .codein input:focus{border-color:var(--gold)}
+  .timer{font-size:15px;font-weight:800;color:var(--gold2)}
+  .hidden{display:none!important}
+  .note{margin-top:14px;font-size:12.5px;color:var(--muted);line-height:1.6;background:rgba(245,185,66,.06);border:1px solid rgba(245,185,66,.25);border-radius:12px;padding:12px 14px}
+  footer{margin-top:30px;text-align:center;padding:0 16px}
+  .footlogo{display:inline-block;border:1.5px solid var(--gold);border-radius:16px;padding:16px 26px;background:rgba(245,185,66,.05)}
+  .footlogo .n{font-size:19px;font-weight:900;letter-spacing:2px;color:var(--gold)}
+  footer .c{color:var(--muted);font-size:12px;margin-top:10px;line-height:1.7}
+  #toast{position:fixed;left:50%;bottom:26px;transform:translateX(-50%) translateY(80px);background:#123453;color:var(--text);border:1px solid var(--border);padding:12px 20px;border-radius:999px;font-size:14px;font-weight:700;opacity:0;transition:.3s;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:92vw;text-align:center}
+  #toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+  #installBtn{display:none;width:100%;margin-top:14px;padding:13px;border-radius:13px;border:1.5px dashed var(--gold);background:rgba(245,185,66,.07);color:var(--gold2);font-size:15px;font-weight:800;cursor:pointer}
+</style>
+</head>
+<body>
+<header>
+  <div class="logo">📍</div>
+  <h1>Live <span class="g">Location</span></h1>
+  <div class="tag">রিয়েল-টাইম লাইভ লোকেশন শেয়ার — Google Map-এ সরাসরি দেখুন</div>
+  <div><span class="brand">☀️ A Product by The Sun Way Ltd.</span></div>
+</header>
+
+<div class="wrap">
+
+  <!-- HOME -->
+  <section id="scr-home">
+    <div class="card">
+      <h2>আপনি কী করতে চান?</h2>
+      <p class="sub">একটা বেছে নিন — নিজের লোকেশন অন্যকে দেখাবেন, নাকি অন্যের শেয়ার করা লোকেশন আপনি দেখবেন।</p>
+      <button class="bigbtn btn-share" onclick="goShareSetup()">
+        <span class="ic">📤</span>
+        <span><span class="t">আমি লোকেশন শেয়ার করবো</span><br><span class="d">আমার লাইভ লোকেশন যাকে পাঠাবেন, সে দেখতে পাবে</span></span>
+      </button>
+      <button class="bigbtn btn-view" onclick="goView()">
+        <span class="ic">👁️</span>
+        <span><span class="t">আমি লোকেশন দেখবো</span><br><span class="d">অন্য কেউ শেয়ার করলে তার লাইভ লোকেশন দেখুন</span></span>
+      </button>
+      <button id="installBtn" onclick="installApp()">📲 অ্যাপ হিসেবে Install করুন (Home Screen)</button>
+      <div class="note">🔒 <b>প্রাইভেসি:</b> লোকেশন শুধুমাত্র তাকেই যাবে যাকে আপনি কোড/লিংক পাঠাবেন। কোনো সার্ভারে লোকেশন জমা থাকে না — ডেটা সরাসরি এক ফোন থেকে আরেক ফোনে যায় (peer-to-peer)। শেয়ার বন্ধ করলেই লোকেশন যাওয়া সম্পূর্ণ বন্ধ।</div>
+    </div>
+  </section>
+
+  <!-- SHARE SETUP -->
+  <section id="scr-share-setup" class="hidden">
+    <div class="card">
+      <h2>⏱️ কতক্ষণের জন্য শেয়ার করবেন?</h2>
+      <p class="sub">সময় শেষ হলে শেয়ার নিজে নিজেই বন্ধ হয়ে যাবে।</p>
+      <div class="dur-grid">
+        <button class="dur" data-min="15" onclick="pickDur(this)">১৫ মিনিট<small>15 min</small></button>
+        <button class="dur sel" data-min="60" onclick="pickDur(this)">১ ঘণ্টা<small>1 hour</small></button>
+        <button class="dur" data-min="240" onclick="pickDur(this)">৪ ঘণ্টা<small>4 hours</small></button>
+        <button class="dur" data-min="480" onclick="pickDur(this)">৮ ঘণ্টা<small>8 hours</small></button>
+        <button class="dur" data-min="1440" onclick="pickDur(this)">২৪ ঘণ্টা<small>24 hours</small></button>
+        <button class="dur" data-min="0" onclick="pickDur(this)">বন্ধ না করা পর্যন্ত<small>Until I stop</small></button>
+      </div>
+      <button class="okbtn" onclick="startSharing()">✅ OK — শেয়ার শুরু করুন</button>
+      <button class="ghostbtn" onclick="show('scr-home')">← ফিরে যান</button>
+      <div class="note">📍 OK চাপলে ফোন <b>Location / GPS permission</b> চাইবে — <b>Allow</b> করতে হবে, নাহলে লোকেশন শেয়ার হবে না। শেয়ার চলার সময় এই পেজটা খোলা রাখুন (স্ক্রিন বন্ধ হলেও চলবে, তবে পেজ বন্ধ করলে শেয়ার থেমে যাবে)।</div>
+    </div>
+  </section>
+
+  <!-- SHARING LIVE -->
+  <section id="scr-sharing" class="hidden">
+    <div class="card">
+      <div class="status"><span class="dot live" id="shareDot"></span><span id="shareStatus">লাইভ শেয়ার চলছে</span>&nbsp;·&nbsp;<span class="timer" id="shareTimer"></span></div>
+      <div class="codebox">
+        <p class="sub">এই কোড/লিংকটা যাকে পাঠাবেন, শুধু সেই আপনার লাইভ লোকেশন দেখতে পাবে:</p>
+        <div class="code" id="shareCode">------</div>
+        <div class="linkbox" id="shareLink"></div>
+        <div class="rowbtns">
+          <button class="b-wa" onclick="shareWhatsApp()">💬 WhatsApp</button>
+          <button class="b-copy" onclick="copyLink()">📋 লিংক কপি</button>
+          <button class="b-native" onclick="shareNative()">📤 Share</button>
+        </div>
+      </div>
+      <div class="stats">
+        <div class="stat"><div class="k">দেখছেন এখন</div><div class="v" id="stViewers">০ জন</div></div>
+        <div class="stat"><div class="k">GPS Accuracy</div><div class="v" id="stAcc">—</div></div>
+        <div class="stat"><div class="k">Latitude</div><div class="v" id="stLat" style="font-size:14.5px">—</div></div>
+        <div class="stat"><div class="k">Longitude</div><div class="v" id="stLng" style="font-size:14.5px">—</div></div>
+      </div>
+      <div class="mapwrap" id="shareMapWrap"><div class="mapempty"><span class="big">🛰️</span>GPS লোকেশন পাওয়ার অপেক্ষায়…</div></div>
+      <button class="stopbtn" onclick="stopSharing(true)">⛔ শেয়ার বন্ধ করুন</button>
+    </div>
+  </section>
+
+  <!-- VIEW -->
+  <section id="scr-view" class="hidden">
+    <div class="card">
+      <h2>👁️ লোকেশন দেখুন</h2>
+      <p class="sub">যিনি শেয়ার করছেন, তার দেওয়া <b>৬-সংখ্যার কোডটা</b> লিখুন — অথবা তার পাঠানো লিংক থেকে এলে কোড এমনিতেই বসে যাবে।</p>
+      <div class="codein">
+        <input id="viewCode" inputmode="numeric" maxlength="6" placeholder="------" autocomplete="off">
+      </div>
+      <button class="okbtn" style="background:linear-gradient(135deg,var(--gold),#E89B1C);color:#2A1A00;box-shadow:0 8px 22px rgba(245,185,66,.3)" onclick="startViewing()">✅ OK — লাইভ দেখুন</button>
+      <button class="ghostbtn" onclick="show('scr-home')">← ফিরে যান</button>
+    </div>
+    <div class="card hidden" id="viewLiveCard">
+      <div class="status"><span class="dot wait" id="viewDot"></span><span id="viewStatus">সংযোগ হচ্ছে…</span></div>
+      <div class="mapwrap" id="viewMapWrap"><div class="mapempty"><span class="big">🗺️</span>লোকেশন পাওয়ার অপেক্ষায়…<br>যিনি শেয়ার করছেন তার অ্যাপ খোলা থাকতে হবে</div></div>
+      <a class="gmaps hidden" id="viewGmaps" href="#" target="_blank" rel="noopener">🗺️ Google Maps অ্যাপে খুলুন</a>
+      <div class="stats">
+        <div class="stat"><div class="k">শেষ আপডেট</div><div class="v" id="vUpdated">—</div></div>
+        <div class="stat"><div class="k">গতি (Speed)</div><div class="v" id="vSpeed">—</div></div>
+        <div class="stat"><div class="k">GPS Accuracy</div><div class="v" id="vAcc">—</div></div>
+        <div class="stat"><div class="k">Coordinates</div><div class="v" id="vCoords" style="font-size:12.5px">—</div></div>
+      </div>
+      <button class="stopbtn" onclick="stopViewing(true)">⛔ দেখা বন্ধ করুন</button>
+    </div>
+  </section>
+
+</div>
+
+<footer>
+  <div class="footlogo"><div class="n">☀️ THE SUN WAY LTD.</div></div>
+  <div class="c">© 2026 The Sun Way Ltd. — All Rights Reserved<br>এই প্রোডাক্টটি তৈরি করেছে The Sun Way Ltd.</div>
+</footer>
+
+<div id="toast"></div>
+
+<script>
+const $ = id => document.getElementById(id);
+const bn = n => String(n).replace(/\d/g, d => '০১২৩৪৫৬৭৮৯'[d]);
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove('show'),2600); }
+function show(id){ ['scr-home','scr-share-setup','scr-sharing','scr-view'].forEach(s=>$(s).classList.toggle('hidden', s!==id)); window.scrollTo({top:0,behavior:'smooth'}); }
+
+/* ---------- PWA install ---------- */
+let deferredPrompt=null;
+window.addEventListener('beforeinstallprompt', e=>{ e.preventDefault(); deferredPrompt=e; $('installBtn').style.display='block'; });
+async function installApp(){ if(deferredPrompt){ deferredPrompt.prompt(); await deferredPrompt.userChoice; deferredPrompt=null; $('installBtn').style.display='none'; } }
+if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(()=>{}); }
+
+/* ---------- Navigation ---------- */
+function goShareSetup(){ show('scr-share-setup'); }
+function goView(){ show('scr-view'); }
+
+/* ---------- Duration ---------- */
+let shareMinutes = 60;
+function pickDur(el){ document.querySelectorAll('.dur').forEach(d=>d.classList.remove('sel')); el.classList.add('sel'); shareMinutes = parseInt(el.dataset.min,10); }
+
+/* ================= SHARER ================= */
+let peer=null, conns=[], watchId=null, lastPos=null, shareEndAt=null, shareTicker=null, resendTicker=null, myCode='';
+
+function genCode(){ return String(Math.floor(100000 + Math.random()*900000)); }
+
+function startSharing(){
+  if(!('geolocation' in navigator)){ toast('এই ফোনে GPS/Location সাপোর্ট নেই'); return; }
+  toast('📍 Location permission দিন…');
+  navigator.geolocation.getCurrentPosition(pos=>{
+    lastPos = pos;
+    myCode = genCode();
+    peer = new Peer('sunwaylive-' + myCode, {debug:0});
+    peer.on('open', ()=>{
+      $('shareCode').textContent = myCode;
+      const link = location.origin + location.pathname + '?view=' + myCode;
+      $('shareLink').textContent = link;
+      show('scr-sharing');
+      updateShareStats();
+      startWatch();
+      startTimers();
+      toast('✅ লাইভ শেয়ার শুরু হয়েছে!');
+    });
+    peer.on('connection', conn=>{
+      conn.on('open', ()=>{
+        conns.push(conn);
+        updateViewerCount();
+        if(lastPos) conn.send(posPacket());
+        conn.on('close', ()=>{ conns = conns.filter(c=>c!==conn); updateViewerCount(); });
+        conn.on('error', ()=>{ conns = conns.filter(c=>c!==conn); updateViewerCount(); });
+        toast('👁️ একজন আপনার লোকেশন দেখছেন');
+      });
+    });
+    peer.on('error', err=>{
+      if(err.type==='unavailable-id'){ try{peer.destroy();}catch(e){} myCode=''; setTimeout(startSharingRetry, 600); }
+      else if(err.type==='network' || err.type==='server-error'){ toast('ইন্টারনেট সংযোগে সমস্যা — আবার চেষ্টা করুন'); }
+    });
+  }, err=>{
+    toast('❌ Location permission ছাড়া শেয়ার হবে না — Allow করুন');
+  }, {enableHighAccuracy:true, timeout:15000});
+}
+function startSharingRetry(){ // code collided, regenerate silently
+  myCode = genCode();
+  peer = new Peer('sunwaylive-' + myCode, {debug:0});
+  peer.on('open', ()=>{ $('shareCode').textContent=myCode; $('shareLink').textContent = location.origin + location.pathname + '?view=' + myCode; show('scr-sharing'); updateShareStats(); startWatch(); startTimers(); });
+  peer.on('connection', conn=>{ conn.on('open', ()=>{ conns.push(conn); updateViewerCount(); if(lastPos) conn.send(posPacket()); conn.on('close', ()=>{ conns=conns.filter(c=>c!==conn); updateViewerCount(); }); }); });
+}
+function posPacket(){ if(!lastPos) return null; const c=lastPos.coords; return {type:'loc', lat:c.latitude, lng:c.longitude, acc:c.accuracy, speed:c.speed, ts:Date.now()}; }
+function broadcast(){ const p=posPacket(); if(!p) return; conns.forEach(c=>{ try{ if(c.open) c.send(p); }catch(e){} }); }
+function startWatch(){
+  if(watchId!==null) return;
+  watchId = navigator.geolocation.watchPosition(pos=>{ lastPos=pos; updateShareStats(); broadcast(); }, err=>{ $('shareStatus').textContent='GPS সিগন্যাল পাওয়া যাচ্ছে না…'; }, {enableHighAccuracy:true, maximumAge:2000, timeout:20000});
+  resendTicker = setInterval(broadcast, 5000); // stationary হলেও প্রতি ৫ সেকেন্ডে পাঠায়
+  if(navigator.wakeLock){ navigator.wakeLock.request('screen').catch(()=>{}); }
+}
+function startTimers(){
+  shareEndAt = shareMinutes>0 ? Date.now() + shareMinutes*60000 : null;
+  clearInterval(shareTicker);
+  shareTicker = setInterval(()=>{
+    if(!shareEndAt){ $('shareTimer').textContent='♾️ বন্ধ না করা পর্যন্ত'; return; }
+    const left = shareEndAt - Date.now();
+    if(left<=0){ stopSharing(false); toast('⏱️ সময় শেষ — শেয়ার বন্ধ হয়ে গেছে'); show('scr-home'); return; }
+    const m=Math.floor(left/60000), s=Math.floor((left%60000)/1000);
+    $('shareTimer').textContent = '⏱️ বাকি: ' + bn(m) + ' মি ' + bn(String(s).padStart(2,'0')) + ' সে';
+  }, 500);
+}
+function updateViewerCount(){ $('stViewers').textContent = bn(conns.length) + ' জন'; }
+function updateShareStats(){
+  if(!lastPos) return;
+  const c=lastPos.coords;
+  $('stAcc').innerHTML = bn(Math.round(c.accuracy)) + ' <small>মিটার</small>';
+  $('stLat').textContent = c.latitude.toFixed(6);
+  $('stLng').textContent = c.longitude.toFixed(6);
+  $('shareMapWrap').innerHTML = '<iframe loading="lazy" src="https://maps.google.com/maps?q=' + c.latitude + ',' + c.longitude + '&z=17&output=embed"></iframe>';
+}
+function currentLink(){ return location.origin + location.pathname + '?view=' + myCode; }
+function shareText(){ return '📍 আমার লাইভ লোকেশন দেখুন (Google Map-এ রিয়েল-টাইম): ' + currentLink() + '  |  কোড: ' + myCode; }
+function shareWhatsApp(){ window.open('https://wa.me/?text=' + encodeURIComponent(shareText()), '_blank'); }
+async function copyLink(){ try{ await navigator.clipboard.writeText(currentLink()); toast('📋 লিংক কপি হয়েছে'); }catch(e){ toast('লিংকটা চেপে ধরে কপি করুন'); } }
+async function shareNative(){ if(navigator.share){ try{ await navigator.share({title:'Live Location', text:shareText(), url:currentLink()}); }catch(e){} } else { copyLink(); } }
+function stopSharing(manual){
+  if(watchId!==null){ navigator.geolocation.clearWatch(watchId); watchId=null; }
+  clearInterval(shareTicker); clearInterval(resendTicker);
+  conns.forEach(c=>{ try{ c.send({type:'stopped'}); c.close(); }catch(e){} }); conns=[];
+  if(peer){ try{peer.destroy();}catch(e){} peer=null; }
+  lastPos=null;
+  if(manual){ toast('⛔ শেয়ার বন্ধ করা হয়েছে'); show('scr-home'); }
+}
+
+/* ================= VIEWER ================= */
+let vPeer=null, vConn=null, vLastTs=0, vStaleTicker=null;
+function startViewing(){
+  const code = $('viewCode').value.trim();
+  if(!/^\d{6}$/.test(code)){ toast('সঠিক ৬-সংখ্যার কোড লিখুন'); return; }
+  stopViewing(false);
+  $('viewLiveCard').classList.remove('hidden');
+  $('viewDot').className='dot wait';
+  $('viewStatus').textContent='সংযোগ হচ্ছে… শেয়ারকারীর অ্যাপ খোলা থাকতে হবে';
+  vPeer = new Peer({debug:0});
+  vPeer.on('open', ()=>{
+    vConn = vPeer.connect('sunwaylive-' + code, {reliable:true});
+    vConn.on('open', ()=>{ $('viewStatus').textContent='সংযুক্ত হয়েছে — লোকেশন আসার অপেক্ষায়…'; });
+    vConn.on('data', data=>{
+      if(data && data.type==='loc'){ renderView(data); }
+      if(data && data.type==='stopped'){ $('viewDot').className='dot'; $('viewStatus').textContent='শেয়ারকারী শেয়ার বন্ধ করে দিয়েছেন'; toast('⛔ শেয়ার বন্ধ করা হয়েছে'); }
+    });
+    vConn.on('close', ()=>{ $('viewDot').className='dot'; $('viewStatus').textContent='সংযোগ বন্ধ হয়ে গেছে'; });
+    vConn.on('error', ()=>{ $('viewStatus').textContent='সংযোগে সমস্যা — কোড মিলিয়ে আবার চেষ্টা করুন'; });
+  });
+  vPeer.on('error', err=>{
+    if(err.type==='peer-unavailable'){ $('viewStatus').textContent='এই কোডে এখন কেউ শেয়ার করছেন না — কোড ঠিক আছে কিনা দেখুন'; }
+    else { $('viewStatus').textContent='সংযোগে সমস্যা হয়েছে'; }
+    $('viewDot').className='dot';
+  });
+  clearInterval(vStaleTicker);
+  vStaleTicker = setInterval(()=>{
+    if(vLastTs && Date.now()-vLastTs > 20000){ $('viewDot').className='dot wait'; $('viewStatus').textContent='আপডেট আসছে না — শেয়ারকারীর GPS/ইন্টারনেট চেক করুন'; }
+  }, 4000);
+  document.getElementById('viewLiveCard').scrollIntoView({behavior:'smooth'});
+}
+let lastMapKey='';
+function renderView(d){
+  vLastTs = Date.now();
+  $('viewDot').className='dot live';
+  $('viewStatus').textContent='🟢 লাইভ — এখনই আপডেট হয়েছে';
+  const key = d.lat.toFixed(5)+','+d.lng.toFixed(5);
+  if(key!==lastMapKey){ lastMapKey=key; $('viewMapWrap').innerHTML = '<iframe loading="lazy" src="https://maps.google.com/maps?q=' + d.lat + ',' + d.lng + '&z=17&output=embed"></iframe>'; }
+  const g=$('viewGmaps'); g.classList.remove('hidden'); g.href='https://www.google.com/maps?q=' + d.lat + ',' + d.lng;
+  $('vUpdated').textContent = new Date(d.ts).toLocaleTimeString('bn-BD');
+  $('vSpeed').innerHTML = (d.speed==null ? '—' : bn(Math.round(d.speed*3.6)) + ' <small>km/h</small>');
+  $('vAcc').innerHTML = bn(Math.round(d.acc)) + ' <small>মিটার</small>';
+  $('vCoords').textContent = d.lat.toFixed(6) + ', ' + d.lng.toFixed(6);
+}
+function stopViewing(manual){
+  clearInterval(vStaleTicker);
+  if(vConn){ try{vConn.close();}catch(e){} vConn=null; }
+  if(vPeer){ try{vPeer.destroy();}catch(e){} vPeer=null; }
+  vLastTs=0; lastMapKey='';
+  if(manual){ $('viewLiveCard').classList.add('hidden'); toast('দেখা বন্ধ করা হয়েছে'); }
+}
+
+/* ---------- Opened from a shared link ---------- */
+(function(){
+  const code = new URLSearchParams(location.search).get('view');
+  if(code && /^\d{6}$/.test(code)){ goView(); $('viewCode').value=code; setTimeout(startViewing, 600); }
+})();
+</script>
+</body>
+</html>
