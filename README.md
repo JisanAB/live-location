@@ -18,6 +18,6 @@ HTML · CSS · JavaScript · PeerJS / WebRTC · Google Maps Embed · PWA · Verc
 
 ## 🏢 About
 
-Built by **JISAN**, CSE Engineer — a product of **The Sun Way Ltd.**
+Built by **JISAN**, CSE Student at AIUB — a project of **The Sun Way Ltd.**
 
 © 2026 The Sun Way Ltd. — All Rights Reserved
